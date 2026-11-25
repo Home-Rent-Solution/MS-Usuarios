@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: ms-usuarios
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/db_usuarios?createDatabaseIfNotExist=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+server:
+  port: ${PORT:8091}
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+# Tokens JWT. El API Gateway tambien valida los tokens, asi que debe usar el mismo secreto.
+# El valor por defecto es solo para desarrollo: en produccion se entrega con la variable JWT_SECRETO.
+jwt:
+  secreto: ${JWT_SECRETO:home-rent-solution-secreto-de-desarrollo-cambiar-en-produccion}
+  minutos-acceso: ${JWT_MINUTOS_ACCESO:15}
+  dias-renovacion: ${JWT_DIAS_RENOVACION:7}
+
+# Administrador que se crea al arrancar si no existe (el mismo usuario de prueba del frontend)
+admin:
+  correo: ${ADMIN_CORREO:admin@duoc.cl}
+  clave: ${ADMIN_CLAVE:admin123}
