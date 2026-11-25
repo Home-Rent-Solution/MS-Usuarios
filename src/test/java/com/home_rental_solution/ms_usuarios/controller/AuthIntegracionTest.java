@@ -1,5 +1,6 @@
 package com.home_rental_solution.ms_usuarios.controller;
 
+import com.home_rental_solution.ms_usuarios.client.InquilinoClient;
 import com.home_rental_solution.ms_usuarios.util.ValidadorUsuario;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -7,8 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -26,6 +32,10 @@ class AuthIntegracionTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // MS-Inquilinos no corre en las pruebas: se reemplaza por un simulador
+    @MockitoBean
+    private InquilinoClient inquilinoClient;
 
     // RUN válido a partir de un cuerpo de 8 dígitos
     private String run(String cuerpo) {
@@ -176,6 +186,36 @@ class AuthIntegracionTest {
 
         mockMvc.perform(get("/api/v1/auth/me")
                         .header("Authorization", "Bearer " + renovacion))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ===== Perfil en MS-Inquilinos (B-12) =====
+
+    @Test
+    void registro_creaElPerfilDelInquilinoConElMismoCorreo() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registro(run("30000005"), "camila.perfil@gmail.com")))
+                .andExpect(status().isCreated());
+
+        verify(inquilinoClient).crear(argThat(perfil ->
+                perfil.getEmail().equals("camila.perfil@gmail.com")
+                        && perfil.getNombre().equals("Camila Rojas")));
+    }
+
+    @Test
+    void registro_siMsInquilinosNoResponde_responde503YNoCreaLaCuenta() throws Exception {
+        doThrow(new RuntimeException("MS-Inquilinos apagado")).when(inquilinoClient).crear(any());
+
+        mockMvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registro(run("30000006"), "camila.caido@gmail.com")))
+                .andExpect(status().isServiceUnavailable());
+
+        // la cuenta no quedó creada: no puede iniciar sesión
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"camila.caido@gmail.com\",\"clave\":\"clave1\"}"))
                 .andExpect(status().isUnauthorized());
     }
 }

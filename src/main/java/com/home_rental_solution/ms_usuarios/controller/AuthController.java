@@ -33,6 +33,7 @@ public class AuthController {
     @ApiResponse(responseCode = "201", description = "Cuenta creada")
     @ApiResponse(responseCode = "400", description = "Datos inválidos")
     @ApiResponse(responseCode = "409", description = "El correo o el RUN ya están registrados")
+    @ApiResponse(responseCode = "503", description = "MS-Inquilinos no responde: no se pudo crear el perfil")
     public ResponseEntity<TokenResponseDTO> registrar(@Valid @RequestBody RegistroRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrar(dto));
     }

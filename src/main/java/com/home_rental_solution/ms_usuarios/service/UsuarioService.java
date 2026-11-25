@@ -4,6 +4,7 @@ import com.home_rental_solution.ms_usuarios.dto.UsuarioRequestDTO;
 import com.home_rental_solution.ms_usuarios.dto.UsuarioResponseDTO;
 import com.home_rental_solution.ms_usuarios.exception.ConflictoException;
 import com.home_rental_solution.ms_usuarios.exception.RecursoNoEncontradoException;
+import com.home_rental_solution.ms_usuarios.model.Rol;
 import com.home_rental_solution.ms_usuarios.model.Usuario;
 import com.home_rental_solution.ms_usuarios.repository.UsuarioRepository;
 import com.home_rental_solution.ms_usuarios.util.ValidadorUsuario;
@@ -19,11 +20,14 @@ public class UsuarioService {
 
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final PerfilInquilinoService perfilInquilinoService;
 
     @Autowired
-    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder,
+                          PerfilInquilinoService perfilInquilinoService) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.perfilInquilinoService = perfilInquilinoService;
     }
 
     public List<UsuarioResponseDTO> listar() {
@@ -49,6 +53,10 @@ public class UsuarioService {
         }
         if (repository.existsByRun(run)) {
             throw new ConflictoException("El RUN ya está registrado");
+        }
+        // los inquilinos también necesitan su perfil en MS-Inquilinos
+        if (dto.getRol() == Rol.INQUILINO) {
+            perfilInquilinoService.crear(dto.getNombre(), dto.getApellidos(), correo);
         }
 
         Usuario usuario = new Usuario();

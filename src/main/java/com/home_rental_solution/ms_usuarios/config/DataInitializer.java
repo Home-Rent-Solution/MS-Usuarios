@@ -34,8 +34,9 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         // el administrador sale de application.yml (el mismo usuario de prueba del frontend)
         crearSiNoExiste("111111111", "Administrador", "Home Rent", correoAdmin, claveAdmin, Rol.ADMIN);
-        crearSiNoExiste("123456785", "Anfitrión", "De Prueba", "anfitrion@duoc.cl", "anfitrion1", Rol.ANFITRION);
-        crearSiNoExiste("222222222", "Inquilino", "De Prueba", "inquilino@duoc.cl", "inquilino1", Rol.INQUILINO);
+        // mismas personas que el anfitrión 1 de MS-Anfitriones y el inquilino 1 de MS-Inquilinos (mismo correo)
+        crearSiNoExiste("123456785", "Victor", "Urra", "anfitrion@duoc.cl", "anfitrion1", Rol.ANFITRION);
+        crearSiNoExiste("222222222", "Pedro", "Gonzalez", "inquilino@duoc.cl", "inquilino1", Rol.INQUILINO);
     }
 
     private void crearSiNoExiste(String run, String nombre, String apellidos,

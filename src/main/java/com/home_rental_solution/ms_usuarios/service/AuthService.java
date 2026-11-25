@@ -28,14 +28,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final PerfilInquilinoService perfilInquilinoService;
 
     @Autowired
     public AuthService(UsuarioRepository repository, PasswordEncoder passwordEncoder,
-                       AuthenticationManager authenticationManager, JwtService jwtService) {
+                       AuthenticationManager authenticationManager, JwtService jwtService,
+                       PerfilInquilinoService perfilInquilinoService) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.perfilInquilinoService = perfilInquilinoService;
     }
 
     // Crea la cuenta como INQUILINO y deja la sesión iniciada (devuelve los tokens)
@@ -50,6 +53,9 @@ public class AuthService {
         if (repository.existsByRun(run)) {
             throw new ConflictoException("El RUN ya está registrado");
         }
+
+        // primero el perfil en MS-Inquilinos: si falla, no queda una cuenta sin perfil
+        perfilInquilinoService.crear(dto.getNombre(), dto.getApellidos(), correo);
 
         Usuario usuario = new Usuario();
         usuario.setRun(run);
