@@ -41,7 +41,7 @@ Sin token responden **401**; con un rol que no corresponde, **403**.
 
 ## Usuarios de prueba
 
-El `DataInitializer` crea un usuario por rol si no existen: el administrador (`admin.correo` y `admin.clave` en `application.yml`, el mismo del frontend), `anfitrion@duoc.cl` e `inquilino@duoc.cl`. Las contraseñas están en `config/DataInitializer.java`.
+El `DataInitializer` crea un usuario por rol si no existen: el administrador (`admin.correo` y `admin.clave` en `application.yml`, el mismo del frontend), `anfitrion@duoc.cl` e `inquilino@duoc.cl`, más dos inquilinos (`camila.rojas@gmail.com` y `matias.silva@gmail.com`). Así cada perfil de ejemplo de MS-Inquilinos tiene su cuenta, con el mismo correo. Las contraseñas están en `config/DataInitializer.java`.
 
 ## Cómo ejecutarlo
 
