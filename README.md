@@ -1,5 +1,7 @@
 # MS-Usuarios
 
+[![CI](https://github.com/Home-Rent-Solution/MS-Usuarios/actions/workflows/ci.yml/badge.svg)](https://github.com/Home-Rent-Solution/MS-Usuarios/actions/workflows/ci.yml)
+
 Microservicio de usuarios y autenticación de **Home Rent Solution**. Registra cuentas, inicia sesión con **JWT**, renueva el token y permite que el administrador gestione los usuarios.
 
 - Spring Boot 3.5 · Java 25 · Spring Security · jjwt 0.12 · MySQL · Eureka · Swagger
@@ -51,7 +53,7 @@ El `DataInitializer` crea un usuario por rol si no existen: el administrador (`a
 
 ## Pruebas
 
-`.\mvnw test` corre 17 pruebas sobre una base H2 en memoria (no toca MySQL):
+`.\mvnw test` corre 19 pruebas sobre una base H2 en memoria (no toca MySQL). Se ejecutan solas en cada push con GitHub Actions:
 
 - `JwtServiceTest`: contenido del token, token firmado con otra clave y token vencido.
 - `AuthIntegracionTest`: registro, login, `/me`, permisos por rol (401 y 403) y renovación del token.
